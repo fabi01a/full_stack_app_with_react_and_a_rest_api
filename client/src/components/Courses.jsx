@@ -21,11 +21,10 @@ const Courses = () => {
             <div className="wrap main--grid">
 
                 {courses.map(course => (
-                    <a key={course.id} className="course--module course--link" href="course-detail.html">
+                    <Link key={course.id} className="course--module course--link" to={`/courses/${course.id}`}>
                         <h2 className="course--label">Course</h2>
                         <h3 className="course--title">{course.title}</h3>
-                    </a>
-                    
+                    </Link>
                 ))}
 
                 <Link className="course--module course--add--module" to="/courses/create">
