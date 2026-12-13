@@ -1,6 +1,7 @@
 'use strict';
 
 // load modules
+const cors = require('cors');
 const express = require('express');
 const morgan = require('morgan');
 const db = require('./models');
@@ -25,6 +26,9 @@ const app = express();
 
 // setup morgan which gives us http request logging
 app.use(morgan('dev'));
+
+// Middleware
+app.use(cors());
 
 //parse incoming JSON request bodies
 app.use(express.json());
