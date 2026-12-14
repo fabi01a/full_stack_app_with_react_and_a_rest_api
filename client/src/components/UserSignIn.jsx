@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useContext, useState } from 'react';
 import UserContext from '../context/UserContext.jsx';
 
 const UserSignIn = () => {
     const { signIn } = useContext(UserContext);
+    const navigate = useNavigate();
 
     const [emailAddress, setEmailAddress] = useState("");
     const [ password, setPassword] = useState("");
@@ -16,7 +17,7 @@ const UserSignIn = () => {
         try {
             const user = await signIn(emailAddress, password);
             if (user) {
-                console.log("Sign in successful!");
+                navigate("/");
             } else {
                 setError("Invalid email address or password");
             }

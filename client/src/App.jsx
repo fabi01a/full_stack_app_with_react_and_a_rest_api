@@ -4,6 +4,7 @@ import Courses from './components/Courses.jsx'
 import CourseDetail from './components/CourseDetail.jsx'
 import UserSignIn from './components/UserSignIn.jsx'
 import UserSignUp from './components/UserSignUp.jsx'
+import UserSignOut from './components/UserSignOut.jsx'
 
 const App = () => {
   return (
@@ -12,8 +13,9 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Courses />} />
         <Route path="/courses/:id" element={<CourseDetail />} />
-        <Route path="/signIn" element={<UserSignIn />} />
-        <Route path="/signUp" element={<UserSignUp />} />
+        <Route path="/signin" element={<UserSignIn />} />
+        <Route path="/signup" element={<UserSignUp />} />
+        <Route path="/signout" element={<UserSignOut />} />
       </Routes>
     </>
   )
