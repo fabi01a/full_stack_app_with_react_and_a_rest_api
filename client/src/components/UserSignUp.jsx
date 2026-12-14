@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState, useContext } from 'react';
 import UserContext from '../context/UserContext.jsx';
+import ErrorsDisplay from './ErrorsDisplay';
 
 // Allows new users to create an account and automatically sign in
 const UserSignUp = () => {
@@ -63,17 +64,8 @@ const UserSignUp = () => {
             <div className="form--centered">
                 <h2>Sign Up</h2>
 
-                {/* Conditionally display validation errors */}
-                {errors.length > 0 && (
-                    <div className="validation--errors">
-                        <h3>Validation Errors</h3>
-                        <ul>
-                            {errors.map((error, index) => (
-                                <li key={index}>{error}</li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
+                {/* Display form validation errors */}
+                <ErrorsDisplay errors={errors} />
                 
                 {/* Sign up form with controlled inputs */}
                 <form onSubmit={handleSubmit}>

@@ -1,12 +1,22 @@
-import { useParams, Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useContext } from 'react';
 import ReactMarkdown from 'react-markdown';
+import UserContext from '../context/UserContext';
 
 // Displays detailed information about an individual course
 const CourseDetail = () => {
 
     // Retrieve the course ID from the URL parameters
     const { id } = useParams();
+
+    // Navigate users after successful course deletion
+    const navigate = useNavigate();
+
+    // Access user information and authentication credentials
+    const { authenticatedUser, authCredentials } = useContext(UserContext);
+
+    // Store course deletion errors
+    const [deleteError, setDeleteError] = useState("");
     
     // store the selected course retrieved from the REST API
     const [ course, setCourse ] = useState(null);
@@ -25,6 +35,57 @@ const CourseDetail = () => {
             })
     }, [id]);
 
+    // Handle deletion of an existing course
+    const handleDelete = async () => {
+        setDeleteError("");
+
+        // Prevent unauthenticated users from deleting courses
+        if (!authenticatedUser || !authCredentials) {
+            setDeleteError("You must sign in to delete a course.");
+            return;
+        }
+
+        // Prevent users from deleting courses they do not own
+        if (authenticatedUser.id !== course.userId) {
+            setDeleteError("You do not have permission to delete this course.");
+            return;
+        }
+
+        // Confirm deletion before permanently removing the course
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this course?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            // Send an authenticated DELETE request to the API
+            const response = await fetch(
+                `http://localhost:5000/api/courses/${id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Basic ${authCredentials}`
+                    }
+                }
+            );
+
+            // Redirect to the course directory after successful deletion
+            if (response.status === 204) {
+                navigate("/");
+            } else {
+                setDeleteError("Unable to delete course. Please try again.");
+            }
+
+        } catch (error) {
+            // Handle network or server connection errors
+            console.error(error);
+            setDeleteError("Something went wrong. Please try again.");
+        }
+    };
+
     // Display a loading message until course data is available
     if(!course) {
         return <p>Loading...</p>;
@@ -36,13 +97,27 @@ const CourseDetail = () => {
             <div className="actions--bar">
                 <div className="wrap">
                     <Link className="button" to={`/courses/${id}/update`}>Update Course</Link>
-                    <a className="button" href="#">Delete Course</a>
+                    {/* Delete the current course */}
+                    <button
+                        className="button"
+                        type="button"
+                        onClick={handleDelete}
+                    >
+                        Delete Course
+                    </button>
                     <Link className="button button-secondary" to="/">Return to List</Link>
                 </div>
             </div>
             
             <div className="wrap">
                 <h2>Course Detail</h2>
+                 {/* Display course deletion errors */}
+                {deleteError && (
+                    <div className="validation--errors">
+                        <p>{deleteError}</p>
+                    </div>
+                )}
+
                 <form>
                     <div className="main--flex">
                         <div>
@@ -52,7 +127,7 @@ const CourseDetail = () => {
                             <p>By {course.User.firstName} {course.User.lastName}</p>
 
                             {/* Render the course description using Markdown */}
-                            <p><ReactMarkdown>{course.description}</ReactMarkdown></p>
+                            <ReactMarkdown>{course.description}</ReactMarkdown>
                         
                         </div>
                         <div>

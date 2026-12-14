@@ -1,6 +1,7 @@
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useContext } from 'react';
 import UserContext from '../context/UserContext';
+import ErrorsDisplay from './ErrorsDisplay';
 
 // Allows course owners to update an existing course
 const UpdateCourse = () => {
@@ -23,12 +24,11 @@ const UpdateCourse = () => {
     const [errors, setErrors] = useState([]);
     const [fetchError, setFetchError] = useState("");
 
-    // Fetch course details when the component mounts or the course ID changes
+// Fetch course details when the component mounts or the course ID changes
     useEffect(() => {
         const url = `http://localhost:5000/api/courses/${id}`;
 
-        setCourse(null);
-        setFetchError("");
+        let ignore = false;
 
         fetch(url)
             .then(response => {
@@ -38,17 +38,27 @@ const UpdateCourse = () => {
                 return response.json();
             })
             .then(data => {
+                if (ignore) return;
+
                 // Store course details and populate the form fields
                 setCourse(data);
                 setTitle(data.title);
                 setDescription(data.description);
                 setEstimatedTime(data.estimatedTime || "");
                 setMaterialsNeeded(data.materialsNeeded || "");
+                setFetchError("");
             })
             .catch(error => {
+                if (ignore) return;
+
                 console.error(error);
                 setFetchError("Unable to load course. Please try again.");
             });
+
+        // Ignore outdated responses when the course ID changes
+        return () => {
+            ignore = true;
+        };
     }, [id]);
 
     // Handle form submission and update the existing course
@@ -115,7 +125,7 @@ const UpdateCourse = () => {
     }
 
     // Display a loading message while retrieving course details
-    if (!course) {
+    if (!course || String(course.id) !== id) {
         return <p>Loading...</p>;
     }
 
@@ -124,17 +134,8 @@ const UpdateCourse = () => {
             <div className="wrap">
                 <h2>Update Course</h2>
 
-                {/* Display validation errors returned by the API */}
-                {errors.length > 0 && (
-                    <div className="validation--errors">
-                        <h3>Validation Errors</h3>
-                        <ul>
-                            {errors.map((error, index) => (
-                                <li key={index}>{error}</li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
+               {/* Display form validation errors */}
+                <ErrorsDisplay errors={errors} />
 
                 {/* Form for updating existing course information */}
                 <form onSubmit={handleSubmit}>

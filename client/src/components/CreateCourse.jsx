@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useContext, useState } from 'react';
 import UserContext from '../context/UserContext';
+import ErrorsDisplay from './ErrorsDisplay';
 
 
 // Allows users to create a new course
@@ -73,17 +74,8 @@ const CreateCourse = () => {
             <div className="wrap">
                 <h2>Create Course</h2>
 
-                {/* Conditionally display validation errors returned by the API */}
-                {errors.length > 0 && (
-                    <div className="validation--errors">
-                        <h3>Validation Errors</h3>
-                        <ul>
-                            {errors.map((error, index) => (
-                                <li key={index}>{error}</li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
+                {/* Display form validation errors */}
+                <ErrorsDisplay errors={errors} />
 
                 {/* Form for collecting new course information */}
                 <form onSubmit={handleSubmit}>
