@@ -5,6 +5,7 @@ import CourseDetail from './components/CourseDetail.jsx';
 import UserSignIn from './components/UserSignIn.jsx';
 import UserSignUp from './components/UserSignUp.jsx';
 import UserSignOut from './components/UserSignOut.jsx';
+import CreateCourse from './components/CreateCourse.jsx';
 
 // Defines the application's layout and navigation routes
 const App = () => {
@@ -19,6 +20,7 @@ const App = () => {
         <Route path="/signin" element={<UserSignIn />} />
         <Route path="/signup" element={<UserSignUp />} />
         <Route path="/signout" element={<UserSignOut />} />
+        <Route path="/courses/create" element={<CreateCourse />} />
       </Routes>
     </>
   );
