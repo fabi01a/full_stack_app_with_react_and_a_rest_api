@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useContext } from 'react';
+import UserContext from '../context/UserContext';
 
 const Header = () => {
+    const { authenticatedUser } = useContext(UserContext);
+
     return (
         <header>
             <div className="wrap header--flex">
