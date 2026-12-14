@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
+// Displays a list of all available courses
 const Courses = () => {
+    
+    // Store the courses retrieved from the REST API
     const [courses, setCourses] = useState([]);
     
+    // Fetch all courses when the component mounts
     useEffect(() => {
         const url = "http://localhost:5000/api/courses";    
         
@@ -12,6 +16,7 @@ const Courses = () => {
                 return response.json()
             })
             .then(data => {
+                // Update state with the retrieved course data
                 setCourses(data);
             })
     }, []);
@@ -20,6 +25,7 @@ const Courses = () => {
         <main>
             <div className="wrap main--grid">
 
+                {/* Dynamically render each course with a link to its detail page */}
                 {courses.map(course => (
                     <Link key={course.id} className="course--module course--link" to={`/courses/${course.id}`}>
                         <h2 className="course--label">Course</h2>
@@ -27,6 +33,7 @@ const Courses = () => {
                     </Link>
                 ))}
 
+                {/* Provide navigation to the course creation page */}
                 <Link className="course--module course--add--module" to="/courses/create">
                     <span className="course--add--title">
                         <svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px"
@@ -36,7 +43,7 @@ const Courses = () => {
                 </Link>
             </div>
         </main>
-    )
-}
+    );
+};
 
 export default Courses;
