@@ -1,10 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useContext, useState } from 'react';
 import UserContext from '../context/UserContext';
 
 
 // Allows users to create a new course
 const CreateCourse = () => {
+
+    // Navigate users after succcessful course creation
+    const navigate = useNavigate();
 
     // Access user information and credentials for authenticated API requests
     const { authenticatedUser, authCredentials } = useContext(UserContext);
@@ -35,6 +38,24 @@ const CreateCourse = () => {
             estimatedTime,
             materialsNeeded
         };
+
+        // Send an authenticated POST request to create a new course
+        const response = await fetch("http://localhost:5000/api/courses", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Basic ${authCredentials}`
+            },
+            body: JSON.stringify(newCourse)
+        });
+
+        // Handle successful course creation or validation errors
+        if (response.status === 201) {
+            navigate("/");
+        } else if (response.status === 400) {
+            const data = await response.json();
+            setErrors(data.errors);
+        }
     };
 
     return (
