@@ -9,6 +9,9 @@ export const UserProvider = ({ children }) => {
     // Store the authenticated user's information
     const [authenticatedUser, setAuthenticatedUser] = useState(null);
     
+    // Store encoded credentials for authenticated API requests
+    const [authCredentials, setAuthCredentials] = useState(null);
+
     // Authenticate the user using their email address and password
     const signIn = async (emailAddress, password) => {
         
@@ -27,6 +30,7 @@ export const UserProvider = ({ children }) => {
         if (response.ok) {
             const user = await response.json();
             setAuthenticatedUser(user);
+            setAuthCredentials(credentials);
             return user;
         } else if (response.status === 401) {
             return null;
@@ -36,14 +40,20 @@ export const UserProvider = ({ children }) => {
         }
     };
 
-    // Sign out the user by clearing the authentication state
+    // Clear user information and credentials upon sign out
     const signOut = () => {
         setAuthenticatedUser(null);
+        setAuthCredentials(null);
     };
 
-    // Share authenciation state and methods with child components
+    // Share authentication state and methods with child components
     return (
-        <UserContext.Provider value={{ authenticatedUser, signIn, signOut }}>
+        <UserContext.Provider value={{ 
+            authenticatedUser, 
+            authCredentials,
+            signIn, 
+            signOut 
+        }}>
             {children}
         </UserContext.Provider>
     );
