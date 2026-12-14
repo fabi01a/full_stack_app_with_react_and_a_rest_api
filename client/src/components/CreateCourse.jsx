@@ -24,7 +24,7 @@ const CreateCourse = () => {
         event.preventDefault();
         setErrors([]);
 
-        // Prevent authenticated users from submitting a course
+        // Prevent unauthenticated users from submitting a course
         if ( !authenticatedUser || !authCredentials) {
             setErrors(["You must sign in to create a course"]);
             return;
@@ -39,25 +39,35 @@ const CreateCourse = () => {
             materialsNeeded
         };
 
-        // Send an authenticated POST request to create a new course
-        const response = await fetch("http://localhost:5000/api/courses", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Basic ${authCredentials}`
-            },
-            body: JSON.stringify(newCourse)
-        });
+        try {
+            // Send an authenticated POST request to create a new course
+            const response = await fetch("http://localhost:5000/api/courses", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Basic ${authCredentials}`
+                },
+                body: JSON.stringify(newCourse)
+            });
 
-        // Handle successful course creation or validation errors
-        if (response.status === 201) {
-            navigate("/");
-        } else if (response.status === 400) {
-            const data = await response.json();
-            setErrors(data.errors);
+            // Handle successful course creation or validation errors
+            if (response.status === 201) {
+                navigate("/");
+            } else if (response.status === 400) {
+                const data = await response.json();
+                setErrors(data.errors);
+            } else {
+                setErrors(["Unable to create course. Please try again."]);
+            }
+
+        } catch (error) {
+            // Handle network or server connection errors
+            console.error(error);
+            setErrors(["Something went wrong. Please try again."]);
         }
     };
-
+    
+    
     return (
         <main>
             <div className="wrap">
