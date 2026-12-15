@@ -91,21 +91,35 @@ const CourseDetail = () => {
         return <p>Loading...</p>;
     }
     
+    // Determine whether the authenticated user owns the course
+    const isOwner = authenticatedUser && authenticatedUser.id === course.userId;
+
     return (
         <main>
             {/* Provide course management and navigation options */}
             <div className="actions--bar">
                 <div className="wrap">
-                    <Link className="button" to={`/courses/${id}/update`}>Update Course</Link>
-                    {/* Delete the current course */}
-                    <button
-                        className="button"
-                        type="button"
-                        onClick={handleDelete}
-                    >
-                        Delete Course
-                    </button>
-                    <Link className="button button-secondary" to="/">Return to List</Link>
+                {/* Only display course management buttons to the course owner */}
+                        {isOwner && (
+                            <>
+                            <Link className="button" to={`/courses/${id}/update`}>
+                                Update Course
+                            </Link>
+
+                            <button
+                                className="button"
+                                type="button"
+                                onClick={handleDelete}
+                            >
+                                Delete Course
+                            </button>   
+                        </>
+                    )}
+
+                    {/* Allow all users to return to the course directory */}
+                    <Link className="button button-secondary" to="/">
+                        Return to List
+                    </Link>
                 </div>
             </div>
             
